@@ -31,11 +31,16 @@
         </section>
         <section id="poll" class="card" hidden>
             <h2 id="question"></h2>
+            <p id="timer" class="muted"></p>
             <div id="choices"></div>
             <p id="vote-info" class="muted"></p>
             <p id="vote-reply"></p>
         </section>
         <p id="no-poll" class="muted" hidden>Pas de sondage dans cette salle pour l'instant.</p>
+        <section id="messages" class="card" hidden>
+            <h2>Messages de l'animateur</h2>
+            <ul id="message-list"></ul>
+        </section>
     </main>
 
     <script src="/lib/socket.io.min.js"></script>

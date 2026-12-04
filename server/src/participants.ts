@@ -15,19 +15,23 @@ import {
 
 type Auth = {
     pseudo?: unknown;
+    sessionId?: unknown;
 };
 
 export function registerParticipants(): void {
     io.use((socket, next) => {
         const auth = socket.handshake.auth as Auth;
         const pseudo = typeof auth.pseudo === "string" ? auth.pseudo.trim() : "";
+        const sessionId = typeof auth.sessionId === "string" ? auth.sessionId : "";
         if (!pseudo) {
             return next(new Error("Le pseudo est obligatoire"));
         }
         const other = findSocket(pseudo);
-        if (other) {
+        if (other && (!sessionId || other.data.sessionId !== sessionId)) {
             return next(new Error(`Le pseudo ${pseudo} est déjà pris`));
         }
+        other?.disconnect(true);
+        socket.data.sessionId = sessionId;
         socket.data.pseudo = pseudo;
         next();
     });
@@ -46,8 +50,8 @@ export function registerParticipants(): void {
             socket.emit("poll:state", poll ? pollState(poll, pseudo) : null);
         }
 
-        participant.room = null;
-        socket.emit("session", { pseudo, rooms: ROOMS, room: null });
+        socket.emit("session", { pseudo, rooms: ROOMS, room: participant.room });
+        if (participant.room) enterRoom(participant.room);
 
         socket.on("room:join", (room, ack) => {
             if (typeof ack !== "function") return;

@@ -10,11 +10,13 @@ export type PollState = {
     poll: Poll;
     results: Results;
     myVote: string | null;
+    timeLeft: number | null;
 };
 
 export type RoomOverview = {
     room: string;
     presents: string[];
+    voted: number;
     poll: PollState | null;
 };
 
@@ -22,6 +24,7 @@ export type PollInput = {
     room: string;
     question: string;
     choices: string[];
+    duration: number | null;
 };
 
 export type ClientToServerEvents = {
@@ -29,6 +32,7 @@ export type ClientToServerEvents = {
     "poll:open": (input: PollInput, ack: Ack) => void;
     "poll:close": (room: string, ack: Ack) => void;
     "poll:vote": (vote: { pollId: Poll["id"]; choice: string }, ack: Ack) => void;
+    "message:send": (message: { pseudo: string; text: string }, ack: Ack) => void;
 };
 
 export type ServerToClientEvents = {
@@ -38,8 +42,10 @@ export type ServerToClientEvents = {
     "rooms:overview": (rooms: RoomOverview[]) => void;
     "poll:results": (update: { pollId: Poll["id"]; results: Results }) => void;
     "poll:closed": (update: { pollId: Poll["id"]; results: Results }) => void;
+    message: (message: { text: string }) => void;
 };
 
 export type SocketData = {
     pseudo: string;
+    sessionId: string;
 };

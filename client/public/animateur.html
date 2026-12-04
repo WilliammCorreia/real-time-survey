@@ -30,8 +30,19 @@
                 <input class="poll-choice" placeholder="Choix 2">
                 <input class="poll-choice" placeholder="Choix 3 (facultatif)">
                 <input class="poll-choice" placeholder="Choix 4 (facultatif)">
+                <input id="poll-duration" type="number" min="1" placeholder="Durée en secondes (facultatif)">
                 <button>Ouvrir le sondage</button>
                 <p id="poll-reply"></p>
+            </form>
+        </section>
+        <section class="card">
+            <h2>Message à un participant</h2>
+            <form id="message-form" class="stack">
+                <select id="message-room"></select>
+                <select id="message-pseudo"></select>
+                <input id="message-text" placeholder="Message" autocomplete="off">
+                <button>Envoyer</button>
+                <p id="message-reply"></p>
             </form>
         </section>
         <div id="overview" class="grid"></div>

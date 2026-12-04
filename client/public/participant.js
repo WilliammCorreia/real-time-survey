@@ -11,6 +11,7 @@ const noPollEl = document.getElementById("no-poll");
 let socket = null;
 let currentRoom = null;
 let current = null;
+let endsAt = null;
 
 loginForm.onsubmit = (e) => {
     e.preventDefault();
@@ -23,6 +24,7 @@ function connect(pseudo) {
     socket = io(SERVER_URL, {
         auth: {
             pseudo,
+            sessionId: Math.random().toString(36).slice(2) + Date.now().toString(36),
         },
         transports: ["websocket"],
     });
@@ -63,6 +65,7 @@ function connect(pseudo) {
     socket.on("poll:state", (state) => {
         current = state;
         document.getElementById("vote-reply").textContent = "";
+        endsAt = state?.timeLeft ? Date.now() + state.timeLeft * 1000 : null;
         renderPoll();
     });
 
@@ -76,7 +79,15 @@ function connect(pseudo) {
         if (current?.poll.id !== pollId) return;
         current.results = results;
         current.poll.open = false;
+        endsAt = null;
         renderPoll();
+    });
+
+    socket.on("message", ({ text }) => {
+        document.getElementById("messages").hidden = false;
+        const li = document.createElement("li");
+        li.textContent = `${new Date().toLocaleTimeString()} : ${text}`;
+        document.getElementById("message-list").prepend(li);
     });
 }
 
@@ -134,6 +145,7 @@ function renderPoll() {
     document.getElementById("vote-info").textContent = current.myVote
         ? `Tu as voté : ${current.myVote}`
         : poll.open ? "Clique sur un choix pour voter" : "Tu n'as pas voté";
+    renderTimer();
 }
 
 function vote(choice) {
@@ -150,3 +162,15 @@ function vote(choice) {
         }
     });
 }
+
+function renderTimer() {
+    const timerEl = document.getElementById("timer");
+    if (!endsAt || !current?.poll.open) {
+        timerEl.textContent = "";
+        return;
+    }
+    const left = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+    timerEl.textContent = `Temps restant : ${left} s`;
+}
+
+setInterval(renderTimer, 1000);
