@@ -2,7 +2,9 @@ import { io } from "./io";
 import {
     ROOMS,
     findSocket,
+    lastPollOf,
     participants,
+    pollState,
     sendPresents,
 } from "./store";
 
@@ -35,6 +37,8 @@ export function registerParticipants(): void {
             socket.join(room);
             participant.room = room;
             sendPresents(room);
+            const poll = lastPollOf(room);
+            socket.emit("poll:state", poll ? pollState(poll, pseudo) : null);
         }
 
         participant.room = null;

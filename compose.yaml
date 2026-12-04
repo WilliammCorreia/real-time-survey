@@ -5,6 +5,7 @@ services:
       - "4000:4000"
     environment:
       PORT: 4000
+      ANIMATOR_TOKEN: ${ANIMATOR_TOKEN:-animateur-2026}
 
   client:
     build: ./client

@@ -29,6 +29,11 @@
             <h2 id="room-name"></h2>
             <p class="muted">Présents : <span id="presents"></span></p>
         </section>
+        <section id="poll" class="card" hidden>
+            <h2 id="question"></h2>
+            <div id="choices"></div>
+        </section>
+        <p id="no-poll" class="muted" hidden>Pas de sondage dans cette salle pour l'instant.</p>
     </main>
 
     <script src="/lib/socket.io.min.js"></script>

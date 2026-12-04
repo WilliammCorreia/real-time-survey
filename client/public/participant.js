@@ -5,9 +5,12 @@ const loginError = document.getElementById("login-error");
 const app = document.getElementById("app");
 const statusEl = document.getElementById("status");
 const roomsEl = document.getElementById("rooms");
+const pollEl = document.getElementById("poll");
+const noPollEl = document.getElementById("no-poll");
 
 let socket = null;
 let currentRoom = null;
+let current = null;
 
 loginForm.onsubmit = (e) => {
     e.preventDefault();
@@ -48,11 +51,18 @@ function connect(pseudo) {
         document.getElementById("me").textContent = `Connecté en tant que ${pseudo}`;
         currentRoom = room;
         renderRooms(rooms);
+        current = null;
+        renderPoll();
     });
 
     socket.on("room:presents", ({ room, presents }) => {
         if (room !== currentRoom) return;
         document.getElementById("presents").textContent = presents.join(", ");
+    });
+
+    socket.on("poll:state", (state) => {
+        current = state;
+        renderPoll();
     });
 }
 
@@ -84,5 +94,22 @@ function join(room) {
         }
         currentRoom = room;
         showRoom();
+        renderPoll();
     });
+}
+
+function renderPoll() {
+    pollEl.hidden = !current;
+    noPollEl.hidden = Boolean(current) || !currentRoom;
+    if (!current) return;
+    const { poll } = current;
+    document.getElementById("question").textContent = poll.open ? poll.question : `${poll.question} (terminé)`;
+    const choicesEl = document.getElementById("choices");
+    choicesEl.replaceChildren();
+    for (const choice of poll.choices) {
+        const div = document.createElement("div");
+        div.className = "choice";
+        div.textContent = choice;
+        choicesEl.appendChild(div);
+    }
 }

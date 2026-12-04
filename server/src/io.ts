@@ -5,3 +5,5 @@ export const io = new Server<ClientToServerEvents, ServerToClientEvents, Record<
     cors: { origin: "*" },
     transports: ["websocket"],
 });
+
+export const animators = io.of("/animator");

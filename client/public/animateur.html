@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Espace animateur</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <header>
+        <h1>Espace animateur</h1>
+        <a href="/">Page participant</a>
+    </header>
+
+    <form id="login" class="card stack">
+        <label for="token">Token animateur</label>
+        <input id="token" type="password" autocomplete="off">
+        <button>Se connecter</button>
+        <p id="login-error" class="error"></p>
+    </form>
+
+    <main id="app" hidden>
+        <p id="status"></p>
+        <section class="card">
+            <h2>Nouveau sondage</h2>
+            <form id="poll-form" class="stack">
+                <select id="poll-room"></select>
+                <input id="poll-question" placeholder="Question">
+                <input class="poll-choice" placeholder="Choix 1">
+                <input class="poll-choice" placeholder="Choix 2">
+                <input class="poll-choice" placeholder="Choix 3 (facultatif)">
+                <input class="poll-choice" placeholder="Choix 4 (facultatif)">
+                <button>Ouvrir le sondage</button>
+                <p id="poll-reply"></p>
+            </form>
+        </section>
+        <div id="overview" class="grid"></div>
+    </main>
+
+    <script src="/lib/socket.io.min.js"></script>
+    <script src="/animator.js"></script>
+</body>
+</html>
