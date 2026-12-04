@@ -3,9 +3,14 @@ import {
     ROOMS,
     findSocket,
     lastPollOf,
+    notifyAnimators,
     participants,
     pollState,
+    polls,
+    results,
     sendPresents,
+    voteOf,
+    votes,
 } from "./store";
 
 type Auth = {
@@ -59,6 +64,30 @@ export function registerParticipants(): void {
                 sendPresents(previous);
             }
             enterRoom(room);
+        });
+
+        socket.on("poll:vote", (vote, ack) => {
+            if (typeof ack !== "function") return;
+            const poll = polls.find((p) => p.id === vote?.pollId);
+            if (!poll) {
+                return ack({ ok: false, error: "Sondage inconnu" });
+            }
+            if (!poll.open) {
+                return ack({ ok: false, error: "Le sondage est clos" });
+            }
+            if (!poll.choices.includes(vote.choice)) {
+                return ack({ ok: false, error: "Choix inconnu" });
+            }
+            if (participant.room !== poll.room) {
+                return ack({ ok: false, error: "Tu n'es pas dans la salle de ce sondage" });
+            }
+            if (voteOf(poll.id, pseudo)) {
+                return ack({ ok: false, error: "Tu as déjà voté" });
+            }
+            votes.push({ pollId: poll.id, pseudo, choice: vote.choice });
+            ack({ ok: true });
+            io.to(poll.room).emit("poll:results", { pollId: poll.id, results: results(poll) });
+            notifyAnimators();
         });
 
         socket.on("disconnect", () => {

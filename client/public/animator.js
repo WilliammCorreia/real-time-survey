@@ -89,10 +89,16 @@ function renderOverview() {
         const list = document.createElement("ul");
         for (const choice of poll.choices) {
             const li = document.createElement("li");
-            li.textContent = choice;
+            li.textContent = `${choice} : ${room.poll.results[choice] ?? 0}`;
             list.appendChild(li);
         }
         card.appendChild(list);
+        if (poll.open) {
+            const button = document.createElement("button");
+            button.textContent = "Clore le sondage";
+            button.onclick = () => closePoll(room.room);
+            card.appendChild(button);
+        }
         container.appendChild(card);
     }
 }
@@ -111,3 +117,9 @@ document.getElementById("poll-form").onsubmit = (e) => {
         for (const input of choiceInputs) input.value = "";
     });
 };
+
+function closePoll(room) {
+    socket.emit("poll:close", room, (reply) => {
+        showReply(statusEl, reply, `Sondage clos dans ${room}`);
+    });
+}

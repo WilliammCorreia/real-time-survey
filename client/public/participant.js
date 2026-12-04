@@ -62,6 +62,20 @@ function connect(pseudo) {
 
     socket.on("poll:state", (state) => {
         current = state;
+        document.getElementById("vote-reply").textContent = "";
+        renderPoll();
+    });
+
+    socket.on("poll:results", ({ pollId, results }) => {
+        if (current?.poll.id !== pollId) return;
+        current.results = results;
+        renderPoll();
+    });
+
+    socket.on("poll:closed", ({ pollId, results }) => {
+        if (current?.poll.id !== pollId) return;
+        current.results = results;
+        current.poll.open = false;
         renderPoll();
     });
 }
@@ -106,10 +120,33 @@ function renderPoll() {
     document.getElementById("question").textContent = poll.open ? poll.question : `${poll.question} (terminé)`;
     const choicesEl = document.getElementById("choices");
     choicesEl.replaceChildren();
+    const total = Object.values(current.results).reduce((a, b) => a + b, 0);
     for (const choice of poll.choices) {
-        const div = document.createElement("div");
-        div.className = "choice";
-        div.textContent = choice;
-        choicesEl.appendChild(div);
+        const count = current.results[choice] ?? 0;
+        const percent = total ? Math.round((count / total) * 100) : 0;
+        const button = document.createElement("button");
+        button.className = current.myVote === choice ? "choice mine" : "choice";
+        button.innerHTML = `<span class="bar" style="width: ${percent}%"></span><span class="label"></span><span class="count">${count} (${percent} %)</span>`;
+        button.querySelector(".label").textContent = choice;
+        button.onclick = () => vote(choice);
+        choicesEl.appendChild(button);
     }
+    document.getElementById("vote-info").textContent = current.myVote
+        ? `Tu as voté : ${current.myVote}`
+        : poll.open ? "Clique sur un choix pour voter" : "Tu n'as pas voté";
+}
+
+function vote(choice) {
+    socket.emit("poll:vote", { pollId: current.poll.id, choice }, (reply) => {
+        const replyEl = document.getElementById("vote-reply");
+        if (reply.ok) {
+            current.myVote = choice;
+            renderPoll();
+            replyEl.className = "success";
+            replyEl.textContent = "Vote accepté";
+        } else {
+            replyEl.className = "error";
+            replyEl.textContent = `Vote refusé : ${reply.error}`;
+        }
+    });
 }

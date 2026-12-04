@@ -2,6 +2,7 @@ import { animators } from "./io";
 import type { PollInput } from "./events";
 import {
     ROOMS,
+    closePoll,
     openPollOf,
     overview,
     startPoll,
@@ -41,6 +42,16 @@ export function registerAnimator(): void {
                 return ack({ ok: false, error });
             }
             startPoll(input);
+            ack({ ok: true });
+        });
+
+        socket.on("poll:close", (room, ack) => {
+            if (typeof ack !== "function") return;
+            const poll = openPollOf(room);
+            if (!poll) {
+                return ack({ ok: false, error: "Aucun sondage ouvert dans cette salle" });
+            }
+            closePoll(poll);
             ack({ ok: true });
         });
 

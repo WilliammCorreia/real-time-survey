@@ -4,8 +4,12 @@ export type Reply = { ok: true } | { ok: false; error: string };
 
 type Ack = (reply: Reply) => void;
 
+export type Results = Record<string, number>;
+
 export type PollState = {
     poll: Poll;
+    results: Results;
+    myVote: string | null;
 };
 
 export type RoomOverview = {
@@ -23,6 +27,8 @@ export type PollInput = {
 export type ClientToServerEvents = {
     "room:join": (room: string, ack: Ack) => void;
     "poll:open": (input: PollInput, ack: Ack) => void;
+    "poll:close": (room: string, ack: Ack) => void;
+    "poll:vote": (vote: { pollId: Poll["id"]; choice: string }, ack: Ack) => void;
 };
 
 export type ServerToClientEvents = {
@@ -30,6 +36,8 @@ export type ServerToClientEvents = {
     "room:presents": (presence: { room: string; presents: string[] }) => void;
     "poll:state": (state: PollState | null) => void;
     "rooms:overview": (rooms: RoomOverview[]) => void;
+    "poll:results": (update: { pollId: Poll["id"]; results: Results }) => void;
+    "poll:closed": (update: { pollId: Poll["id"]; results: Results }) => void;
 };
 
 export type SocketData = {
